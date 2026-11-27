@@ -1,0 +1,22 @@
+###Registro de usuario
+POST http://127.0.0.1:3000/auth/register
+Content-Type: application/json
+
+{
+    "name": "David",
+    "email": "david@example.com",
+    "password": "123456"
+}
+
+### login con datos reales de la BDD
+POST http://127.0.0.1:3000/auth/login
+Content-Type: application/json
+
+{
+    "email": "david@example.com",
+    "password": "123456"
+}
+
+### users (pega aquí el token que devuelve el login)
+GET http://127.0.0.1:3000/users
+Authorization: Bearer PEGA_AQUI_EL_TOKEN

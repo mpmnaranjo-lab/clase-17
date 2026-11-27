@@ -1,0 +1,12 @@
+/* Estilos globales de Sakai + PrimeNG */
+$gutter: 1rem;
+
+@import "assets/layout/styles/layout/layout.scss";
+@import "primeng/resources/primeng.min.css";
+@import "primeflex/primeflex.css";
+@import "primeicons/primeicons.css";
+
+/* Clase 16: las alertas de SweetAlert2 deben quedar por encima de los p-dialog de PrimeNG */
+.swal2-container {
+    z-index: 20000 !important;
+}

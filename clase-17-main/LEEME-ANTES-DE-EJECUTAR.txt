@@ -1,0 +1,94 @@
+PROYECTO RUBI1 - CLASE 15 (Proyecto parte 9 - Listar y Guardar Categoría)
+
+Carpetas:
+- backend: NestJS
+- frontend: Angular 17 + Sakai / PrimeNG
+
+PASO PREVIO:
+1. Abre backend/.env.development.
+2. Confirma que HOST, USERNAME, PASSWORD y DATABASE correspondan a tu PostgreSQL.
+3. PORT=3000 es el servidor NestJS.
+4. PORT_DB=5432 es PostgreSQL.
+
+INICIAR BACKEND:
+Abre una terminal en la carpeta backend y ejecuta:
+  npm install
+  npm run start:dev
+
+INICIAR FRONTEND:
+Abre otra terminal en la carpeta frontend y ejecuta:
+  npm install
+  npm start
+
+Abre en el navegador:
+  http://localhost:4200/auth/login
+
+Después de iniciar sesión, la plantilla de administración se abre en:
+  http://localhost:4200/admin/perfil
+
+IMPORTANTE SOBRE EL LOGIN:
+El backend de este ZIP devuelve un token de prueba para cualquier correo y contraseña que cumplan las validaciones del DTO. Todavía NO comprueba las credenciales contra una tabla de usuarios. Por eso este ajuste reproduce el flujo de clase, pero no debe considerarse autenticación segura ni usarse en producción.
+
+La contraseña debe tener entre 6 y 25 caracteres y el correo debe tener formato válido.
+Las credenciales de PostgreSQL se conservan en .env.development; revísalas antes de ejecutar.
+
+No se incluyen node_modules, dist ni carpetas .git. Se instalan las dependencias con npm install.
+El archivo .env.production contiene valores de ejemplo y debe configurarse antes de cualquier despliegue.
+
+
+CAMBIOS DE LA CLASE 15
+======================
+Frontend (carpeta frontend):
+- Nuevo servicio: src/app/admin/inventario/services/categoria.service.ts
+    funListar()  -> GET  {urlServidor}/categoria
+    funGuardar() -> POST {urlServidor}/categoria
+- categoria.component.ts: interface Categoria, OnInit, getCategorias(),
+  mostrarDialog(), guardarCategoria() y el formulario reactivo categoriaForm.
+- categoria.component.html: tabla p-table de PrimeNG, botón "Nueva Categoría"
+  y p-dialog con el formulario (Nombre / Detalle, Cancelar / Guardar).
+- inventario.module.ts: HttpClientModule, TableModule, DialogModule,
+  ButtonModule, InputTextModule, RippleModule y ReactiveFormsModule.
+- admin.module.ts: TableModule y CategoriaService en providers.
+- app.config.ts ya tenía provideHttpClient(withFetch()), no hizo falta cambiarlo.
+
+Backend (carpeta backend):
+- create-categoria.dto.ts: nombre y detalle con decoradores de class-validator.
+  IMPORTANTE: main.ts usa ValidationPipe({ whitelist: true }); sin estos
+  decoradores Nest elimina nombre y detalle del body y el guardado falla.
+- categoria.service.ts: create() ahora guarda la categoría con el repositorio.
+
+PROBAR:
+1. Inicia backend y frontend como se explica arriba.
+2. Entra a http://localhost:4200/admin/categoria
+3. Pulsa "Nueva Categoría", llena Nombre y Detalle y pulsa "Guardar".
+   La tabla se recarga con la nueva categoría.
+
+
+CAMBIOS DE LA CLASE 16 (Proyecto parte 10 - Crud Api Productos Nest)
+====================================================================
+Backend:
+- categoria.service.ts: findAll() ordenado por id ('asc'), findOne(), update() y remove()
+  usando el repositorio (PATCH /categoria/:id y DELETE /categoria/:id).
+- producto.module.ts: imports TypeOrmModule.forFeature([Producto]).
+- producto.service.ts: @InjectRepository(Producto) productoRepository; create, findAll
+  (con la categoría), findOne, update y remove.
+- dto/create-producto.dto.ts: decoradores de class-validator (nombre, precio, stock,
+  image, descripción, estado, categoria_id). Sin ellos el ValidationPipe borra el body.
+
+Frontend:
+- sweetalert2 instalado (npm install sweetalert2).
+- services/categoria.service.ts: funModificar() y funEliminar().
+- services/producto.service.ts (NUEVO): funListar, funGuardar, funModificar, funEliminar.
+- categoria.component.html/.ts: botones editar/eliminar, categoria_id = -1,
+  editarCategoria(), eliminarCategoria() con confirmación, alerta(), detalle obligatorio.
+- producto.component.html/.ts: p-toolbar (Nuevo / Exportar), p-table de SAKAI adaptada
+  (Buscar, paginación en español, Id 2rem, Acciones), openNew(), editProduct(),
+  deleteProduct(), exportCSV y diálogo para crear/editar. Los datos vienen de la BD.
+- inventario.module.ts: ToolbarModule y DropdownModule.
+- styles.scss: las alertas SweetAlert2 aparecen sobre los diálogos de PrimeNG.
+
+NOTAS:
+- La columna precio de la tabla productos es integer (migración de clases anteriores),
+  por eso el precio debe ser un número entero.
+- Una categoría que tiene productos no se puede eliminar (clave foránea): se muestra
+  la alerta "Error al intentar eliminar."
